@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.4.4](https://github.com/brawer/wikidata-qrank/compare/v2.4.3...v2.4.4) (2026-12-07)
+
+
+### 🐞 Fixes
+
+* **builder:** tolerate missing iwlinks dump file ([#122](https://github.com/brawer/wikidata-qrank/issues/122)) ([ad5511f](https://github.com/brawer/wikidata-qrank/commit/ad5511f66f4bac5f09bb95ef5045297d6a961293))
+
 ## [2.4.3](https://github.com/brawer/wikidata-qrank/compare/v2.4.2...v2.4.3) (2026-11-16)
 
 
