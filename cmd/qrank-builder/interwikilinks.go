@@ -90,12 +90,21 @@ func buildInterwikiLinks(site *WikiSite, ctx context.Context, dumps string, s3 S
 // ProcessInterwikiLinks reads the iwlinks SQL dump for a wiki site
 // and emits lines of the form `<SourcePageID>,<property>,<TargetDomain>,<TargetTitle>`
 // to an output channel.
+//
+// If the dump has no iwlinks file, we log a message and emit nothing.
+// Since May 2026, the Wikimedia dumps for commonswiki and testcommonswiki
+// do not contain iwlinks, pagelinks or other links tables anymore,
+// although the dump status reports these dumps as complete.
+// https://dumps.wikimedia.org/testcommonswiki/20261201/
 func processInterwikiLinks(ctx context.Context, site *WikiSite, property string, dumps string, out chan<- string) error {
 	ymd := site.LastDumped.Format("20060102")
 	propsFileName := fmt.Sprintf("%s-%s-iwlinks.sql.gz", site.Key, ymd)
 	propsPath := filepath.Join(dumps, site.Key, ymd, propsFileName)
 	propsFile, err := os.Open(propsPath)
-	if err != nil {
+	if os.IsNotExist(err) {
+		logger.Printf("missing iwlinks file: %s", propsPath)
+		return nil
+	} else if err != nil {
 		return err
 	}
 	defer propsFile.Close()
