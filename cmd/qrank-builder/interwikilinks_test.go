@@ -10,7 +10,9 @@ import (
 	"net/http"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
+	"time"
 )
 
 func TestBuildInterwikiLinks(t *testing.T) {
@@ -48,5 +50,33 @@ func TestBuildInterwikiLinks(t *testing.T) {
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("got %v, want %v", got, want)
+	}
+}
+
+// Since May 2026, the Wikimedia dumps for commonswiki and testcommonswiki
+// do not contain any iwlinks file. Check that we do not fail in this case.
+func TestProcessInterwikiLinks_MissingFile(t *testing.T) {
+	var buf bytes.Buffer
+	logger = log.New(&buf, "", 0)
+	dumps := t.TempDir()
+	site := &WikiSite{
+		Key:        "testcommonswiki",
+		Domain:     "test-commons.wikimedia.org",
+		LastDumped: time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC),
+	}
+
+	out := make(chan string, 10)
+	if err := processInterwikiLinks(context.Background(), site, "B", dumps, out); err != nil {
+		t.Fatal(err)
+	}
+	close(out)
+	for line := range out {
+		t.Errorf("unexpected output: %q", line)
+	}
+
+	wantLog := "missing iwlinks file: " + filepath.Join(
+		dumps, "testcommonswiki", "20261201", "testcommonswiki-20261201-iwlinks.sql.gz")
+	if got := strings.TrimSpace(buf.String()); got != wantLog {
+		t.Errorf("got log %q, want %q", got, wantLog)
 	}
 }
