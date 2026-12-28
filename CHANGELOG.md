@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.4.5](https://github.com/brawer/wikidata-qrank/compare/v2.4.4...v2.4.5) (2026-12-28)
+
+
+### 🐞 Fixes
+
+* **deps:** patch net/http and golang.org/x/net vulnerabilities ([#124](https://github.com/brawer/wikidata-qrank/issues/124)) ([9591ead](https://github.com/brawer/wikidata-qrank/commit/9591ead68100978ff90ab9c7f9e0aef3ad103af9))
+
 ## [2.4.4](https://github.com/brawer/wikidata-qrank/compare/v2.4.3...v2.4.4) (2026-12-07)
 
 
